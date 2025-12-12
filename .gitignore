@@ -1,0 +1,21 @@
+# kubeconfig / 인증 관련
+.kube/
+*kubeconfig*
+
+# secrets/keys
+*secret*.y*ml
+*token*.y*ml
+*.pem
+*.key
+
+# logs/tmp
+*.log
+tmp/
+logs/
+
+# editor/ide
+.vscode/
+.idea/
+*.swp
+*~
+
