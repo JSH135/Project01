@@ -1,0 +1,50 @@
+# 모니터링 스택 네임스페이스
+global:
+  rbac:
+    create: true
+
+grafana:
+  enabled: true
+  adminUser: admin
+  adminPassword: Admin1234!
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts:
+      - grafana.team3.com
+
+prometheus:
+  service:
+    type: ClusterIP
+  ingress:
+    enabled: true
+    ingressClassName: nginx
+    hosts:
+      - prometheus.team3.com
+
+  prometheusSpec:
+    scrapeInterval: 30s
+
+    # ServiceMonitor/PODMonitor selector 기본값 유지
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+
+    # 여기에서 Jenkins / Postgres exporter 를 추가로 긁는다.
+    additionalScrapeConfigs:
+      - job_name: 'jenkins'
+        metrics_path: /prometheus
+        scheme: http
+        static_configs:
+          - targets:
+              - 'jenkins.jenkins.svc.cluster.local:8080'
+            labels:
+              app: jenkins
+
+      - job_name: 'postgres-exporter'
+        static_configs:
+          - targets:
+              - 'postgres-exporter.monitoring.svc.cluster.local:9187'
+            labels:
+              app: postgres
